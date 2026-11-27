@@ -104,7 +104,10 @@ if [ "$apple" = 1 ]; then
     version_id="$(asc_version_editable "$platform" "$version")"
     asc_version_attach "$version_id" "$build_id"
     if [ -n "$on_sale" ]; then
+      several="$(printf '%s\n' $LOCALES | awk 'END { print (NR > 1) }')"
       for locale in $LOCALES; do
+        [ "$several" = 1 ] && ! notes_has_section "$notes" "asc_short $locale" \
+          && log "What's New $locale: no '### asc_short $locale' section in the notes, so the shared asc_short text"
         asc_version_whats_new "$version_id" "$locale" "$(notes_slice "$notes" "asc_short $locale" 4000)"
       done
       log "App Store ($platform): $APP_NAME $version has its build and What's New"

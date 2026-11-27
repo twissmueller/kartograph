@@ -75,6 +75,7 @@ APP_NAME=""                      # display name, e.g. Longpath
 STACK=""                         # kmp | kmp-toolchain | apple-swift | android-compose | angular-kotlin | python-fastapi
 LANES=""                         # space-separated subset of: ios mac android desktop web server backend frontend
 LOCALES="en-US"                  # store locales, space-separated
+VERSION_CONSTANTS=""               # optional: space-separated "path:NAME" entries, path from the project root; prepare-release.sh writes the version into each constant the app reports at runtime (e.g. code/app/root/src/…/AppBuild.kt:VERSION), stopping when one is not found
 
 # Apple
 TEAM_ID=""
@@ -92,7 +93,7 @@ MAC_VERSION_FILE=""              # optional: the Mac app's own .xcconfig when MA
 XCODEGEN="no"                    # yes when the Xcode project is generated from project.yml
 IOS_PROFILE_NAME=""              # empty → automatic signing; else manual with this App Store profile
 MAC_PROFILE_NAME=""
-SIMULATOR="iPad Pro 13-inch (M4)"
+SIMULATOR="iPad Pro 13-inch (M5)"
 TESTFLIGHT_GROUP="Internal Testing"
 BETA_FEEDBACK_EMAIL=""
 
@@ -166,6 +167,7 @@ notes_write VERSION [REF]              write release-notes/vVERSION.md with Fixe
 notes_slice FILE lane [CAP]            print the lane's section (play_short, asc_short, web, desktop, server) or the whole file, truncated at CAP
                                        "asc_short de-DE" is a locale's own section, falling back to the shared one when missing or empty
 notes_has_section FILE "lane locale"   whether the notes carry that locale's own, non-empty section
+version_constants_write X.Y.Z           write X.Y.Z into each "path:NAME" constant of $VERSION_CONSTANTS (`NAME = "…"` or `NAME: "…"`), print each file; a missing file or constant stops the run
 json_get FILE|- EXPR                   python3 one-liner: print value at dotted path
 kotlin_build_lib                       source kotlin-toolchain.sh when STACK=kmp-toolchain, else gradle.sh
 ```

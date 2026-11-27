@@ -199,6 +199,37 @@ sys.exit(0 if m and re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S).strip() el
 PY
 }
 
+# version_constants_write X.Y.Z: writes X.Y.Z into each constant VERSION_CONSTANTS names, so
+# the version the app reports (to Darwin, on its version line) is the version it ships as.
+# VERSION_CONSTANTS is a space-separated list of "path:NAME", the path relative to the project
+# root; the first `NAME = "…"` or `NAME: "…"` in that file gets the new value, quotes kept.
+# A missing file or constant stops the run: Bento Lists 1.1.1 went to review reporting 1.1.0
+# because nothing wrote its BentoBuild.VERSION. Prints each file it wrote, one per line;
+# unset, it does nothing.
+version_constants_write() {
+  local version="$1" entry path name
+  semver_valid "$version" || die "version_constants_write needs X.Y.Z, got '$version'"
+  for entry in ${VERSION_CONSTANTS:-}; do
+    path="${entry%:*}"; name="${entry##*:}"
+    { [ "$path" != "$entry" ] && [ -n "$path" ] && [ -n "$name" ]; } \
+      || die "VERSION_CONSTANTS entry '$entry' is not path:NAME (distribution/config.sh)"
+    case "$path" in /*) ;; *) path="$PROJECT_ROOT/$path" ;; esac
+    [ -f "$path" ] || die "VERSION_CONSTANTS names $path, which does not exist (distribution/config.sh)"
+    python3 - "$path" "$name" "$version" <<'PY' || die "no constant $name = \"…\" in $path (VERSION_CONSTANTS in distribution/config.sh)"
+import re, sys
+path, name, version = sys.argv[1:4]
+text = open(path, encoding="utf-8").read()
+new, n = re.subn(r'(\b' + re.escape(name) + r'\b\s*[=:]\s*)"[^"\n]*"', lambda m: m.group(1) + '"' + version + '"', text, count=1)
+if n == 0:
+    sys.exit(1)
+if new != text:
+    open(path, "w", encoding="utf-8").write(new)
+PY
+    log "$name = \"$version\" in ${path#"$PROJECT_ROOT"/}"
+    printf '%s\n' "$path"
+  done
+}
+
 # json_get FILE|- a.b.0.c : prints the value at the dotted path, empty when absent.
 json_get() {
   local src="$1" expr="$2" tmp=""

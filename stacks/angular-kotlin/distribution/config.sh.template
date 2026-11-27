@@ -7,6 +7,7 @@ APP_NAME=""                      # display name
 STACK="angular-kotlin"
 LANES="backend frontend"         # subset of: backend frontend
 LOCALES="en-US"
+VERSION_CONSTANTS=""               # optional: space-separated "path:NAME" entries, path from the project root; prepare-release.sh writes the version into each constant the app reports at runtime (e.g. code/app/root/src/…/AppBuild.kt:VERSION), stopping when one is not found
 
 # Docker, Fly, Vercel
 COMPOSE_FILE=""                  # docker compose file for the local stack (see docker-compose.example.yml)

@@ -7,6 +7,7 @@ APP_NAME=""                      # display name
 STACK="kmp"
 LANES="ios mac android desktop"  # subset of: ios mac android desktop web server
 LOCALES="en-US"                  # store locales, space-separated
+VERSION_CONSTANTS=""               # optional: space-separated "path:NAME" entries, path from the project root; prepare-release.sh writes the version into each constant the app reports at runtime (e.g. code/app/root/src/…/AppBuild.kt:VERSION), stopping when one is not found
 
 # Apple
 TEAM_ID=""                       # Apple Developer team id (10 characters)
@@ -24,7 +25,7 @@ MAC_VERSION_FILE=""              # the Mac app's own .xcconfig when MAC_PROJECT 
 XCODEGEN="no"                    # yes when the Xcode project is generated from project.yml
 IOS_PROFILE_NAME=""              # empty → automatic signing; else manual signing with this App Store profile (created by the API when absent)
 MAC_PROFILE_NAME=""
-SIMULATOR="iPad Pro 13-inch (M4)"
+SIMULATOR="iPad Pro 13-inch (M5)"
 TESTFLIGHT_GROUP="Internal Testing"
 BETA_FEEDBACK_EMAIL=""
 

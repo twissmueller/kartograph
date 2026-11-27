@@ -258,7 +258,10 @@ _play_release_notes() {
   for entry in "$first" ${LOCALES:-}; do
     locale="$(play_locale "$entry")"
     case " $list " in *" $locale "*) continue ;; esac
-    if [ -n "$list" ] && ! notes_has_section "$file" "play_short $entry"; then continue; fi
+    if [ -n "$list" ] && ! notes_has_section "$file" "play_short $entry"; then
+      log "Play notes $locale: no '### play_short $entry' section in the notes, so Play shows the $(printf '%s' "$list" | awk '{print $1}') notes there"
+      continue
+    fi
     text="$(notes_slice "$file" "play_short $entry" "$PLAY_RELEASE_NOTES_CAP")"
     [ -n "$text" ] || continue
     list="$list $locale"

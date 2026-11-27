@@ -69,7 +69,10 @@ If `distribution/config.sh` exists, skip to step 2. Otherwise:
    `ASC_ISSUER_ID` from a delivery script already in the project when one carries them;
    `LANES` from what exists (an iOS project → `ios`, a Mac scheme → `mac`, an Android
    module → `android`, a desktop module → `desktop`, a `fly.toml` → `backend`, an Angular
-   project → `frontend`). Keep `STACK` as the template sets it and keep its comments. When
+   project → `frontend`). `VERSION_CONSTANTS` from the app's own code: every string
+   constant that holds the marketing version the app reports at runtime (to Darwin, on its
+   version line), as `path:NAME`; search the sources for the current version in quotes.
+   Keep `STACK` as the template sets it and keep its comments. When
    a template comment asks for a change to a project file before a key can be filled (the
    stack's `STACK.md` says which, under *Delivery*), leave the key empty and name the change
    in the report.

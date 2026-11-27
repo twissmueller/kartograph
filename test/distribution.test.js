@@ -555,6 +555,8 @@ test("release-stores.sh gives each locale its own What's New from '### asc_short
     assert.equal(r.status, 0, `${stack}: ${r.stderr}`);
     const whatsNew = r.stderr.split("\n").filter((l) => l.startsWith("WHATSNEW "));
     assert.deepEqual(whatsNew, ["WHATSNEW version-1 en-US Apple text.", "WHATSNEW version-1 de-DE Apple-Text."], stack);
+    assert.match(r.stderr, /What's New en-US: no '### asc_short en-US' section in the notes, so the shared asc_short text/, stack);
+    assert.doesNotMatch(r.stderr, /What's New de-DE: no/, stack);
   }
 });
 
@@ -591,6 +593,8 @@ test("Play release notes carry one entry per locale with its own play_short sect
   const file = join(dir, "notes.md");
   const notes = (body) => (writeFileSync(file, body), JSON.parse(sh(`. '${lib("play.sh")}'; LOCALES="en-US de-DE fr-FR"; _play_release_notes '${file}'`).stdout));
   assert.deepEqual(notes("## Store text\n\n### play_short\n\nPlay text.\n"), [{ language: "en-US", text: "Play text." }]);
+  const fallback = sh(`. '${lib("play.sh")}'; LOCALES="en-US de-DE"; _play_release_notes '${file}' >/dev/null`);
+  assert.match(fallback.stderr, /Play notes de-DE: no '### play_short de-DE' section in the notes, so Play shows the en-US notes there/);
   assert.deepEqual(notes("## Store text\n\n### play_short\n\nPlay text.\n\n### play_short en-US\n\n\n### play_short de-DE\n\nSpiel-Text \"neu\".\n"),
     [{ language: "en-US", text: "Play text." }, { language: "de-DE", text: "Spiel-Text \"neu\"." }]);
   const body = sh(`. '${lib("play.sh")}'; LOCALES="en-US de-DE"; _play_promote_body production "" "$(_play_release_notes '${file}')" "" '{"releases":[{"status":"completed","versionCodes":["41"]}]}'`);
@@ -1408,6 +1412,79 @@ test("prepare-release.sh --tag commits the gradle.properties a findProperty buil
     assert.equal(readFileSync(join(dir, "app", "build.gradle.kts"), "utf8"), build);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// Bento Lists 1.1.1 went to review reporting 1.1.0: prepare-release.sh wrote the store
+// versions but not BentoBuild.VERSION, the constant the app reports to Darwin and shows.
+test("version_constants_write writes the version into each VERSION_CONSTANTS constant (Kotlin, Swift, TypeScript), touching nothing else", () => {
+  const dir = tmp("constants-");
+  const kt = 'object AppBuild {\n    const val VERSION = "1.1.0"\n    const val VERSION_NAME_HINT = "keep"\n}\n';
+  const swift = 'enum Build {\n    static let version = "1.1.0"\n    static let other = "1.1.0"\n}\n';
+  const ts = 'export const environment = {\n  version: "1.1.0",\n  api: "x",\n};\n';
+  mkdirSync(join(dir, "src"));
+  writeFileSync(join(dir, "src", "AppBuild.kt"), kt);
+  writeFileSync(join(dir, "Build.swift"), swift);
+  writeFileSync(join(dir, "environment.ts"), ts);
+  const r = sh(`PROJECT_ROOT='${dir}' VERSION_CONSTANTS='src/AppBuild.kt:VERSION Build.swift:version environment.ts:version' version_constants_write 1.2.0`);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.stdout.trim().split("\n"), [join(dir, "src", "AppBuild.kt"), join(dir, "Build.swift"), join(dir, "environment.ts")]);
+  assert.equal(readFileSync(join(dir, "src", "AppBuild.kt"), "utf8"), kt.replace('VERSION = "1.1.0"', 'VERSION = "1.2.0"'));
+  assert.equal(readFileSync(join(dir, "Build.swift"), "utf8"), swift.replace('version = "1.1.0"', 'version = "1.2.0"'));
+  assert.equal(readFileSync(join(dir, "environment.ts"), "utf8"), ts.replace('version: "1.1.0"', 'version: "1.2.0"'));
+  assert.match(r.stderr, /VERSION = "1\.2\.0" in src\/AppBuild\.kt/);
+  // unset: nothing printed, nothing written
+  const none = sh(`PROJECT_ROOT='${dir}' VERSION_CONSTANTS='' version_constants_write 1.3.0`);
+  assert.equal(none.status, 0, none.stderr);
+  assert.equal(none.stdout, "");
+});
+
+test("version_constants_write stops, naming VERSION_CONSTANTS, when a file or constant is missing or an entry is malformed", () => {
+  const dir = tmp("constants-missing-");
+  writeFileSync(join(dir, "AppBuild.kt"), 'const val VERSION_CODE = 3\n');
+  for (const entry of ["AppBuild.kt:VERSION", "Missing.kt:VERSION", "AppBuild.kt"]) {
+    const r = sh(`PROJECT_ROOT='${dir}' VERSION_CONSTANTS='${entry}' version_constants_write 1.2.0`);
+    assert.notEqual(r.status, 0, entry);
+    assert.match(r.stderr, /VERSION_CONSTANTS/, entry);
+  }
+  assert.notEqual(sh(`PROJECT_ROOT='${dir}' VERSION_CONSTANTS='AppBuild.kt:VERSION' version_constants_write 1.2`).status, 0);
+});
+
+test("prepare-release.sh writes the VERSION_CONSTANTS constant, --tag commits it, and a missing constant stops before the tag", () => {
+  for (const [constant, ok] of [['const val VERSION = "1.0.0"\n', true], ['const val NAME = "Demo"\n', false]]) {
+    const dir = mkdtempSync(join(tmpdir(), "karto-prc-"));
+    try {
+      const dist = join(dir, "distribution");
+      mkdirSync(join(dist, "lib"), { recursive: true });
+      for (const f of readdirSync(join(root, "stacks/common/distribution/lib"))) {
+        if (f.endsWith(".sh") || f.endsWith(".py")) writeFileSync(join(dist, "lib", f), readFileSync(lib(f)));
+      }
+      writeFileSync(join(dist, "prepare-release.sh"), readFileSync(join(root, "stacks/kmp-toolchain/distribution/prepare-release.sh")), { mode: 0o755 });
+      mkdirSync(join(dir, "app"));
+      writeFileSync(join(dir, "app", "build.gradle.kts"), 'android {\n    defaultConfig {\n        versionCode = 3\n        versionName = "1.0.0"\n    }\n}\n');
+      writeFileSync(join(dir, "AppBuild.kt"), constant);
+      writeFileSync(join(dist, "config.sh"), `APP_NAME="Demo"\nSTACK="kmp"\nLANES="android"\nGRADLE_DIR="."\nANDROID_BUILD_FILE="app/build.gradle.kts"\nVERSION_CONSTANTS="AppBuild.kt:VERSION"\n`);
+      const git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8" });
+      git("init", "-q");
+      git("-c", "user.name=t", "-c", "user.email=t@example.org", "add", "-A");
+      git("-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-q", "-m", "feat: first");
+      const r = spawnSync("bash", [join(dist, "prepare-release.sh"), "minor", "--tag"], {
+        encoding: "utf8", cwd: dir,
+        env: { ...process.env, GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@example.org", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@example.org" },
+      });
+      if (ok) {
+        assert.equal(r.status, 0, r.stderr);
+        assert.equal(git("status", "--porcelain"), "");
+        assert.match(git("show", "--name-only", "--format=", "v1.1.0"), /^AppBuild\.kt$/m);
+        assert.equal(git("show", "v1.1.0:AppBuild.kt"), 'const val VERSION = "1.1.0"\n');
+      } else {
+        assert.notEqual(r.status, 0);
+        assert.match(r.stderr, /no constant VERSION/);
+        assert.equal(git("tag", "-l"), "");
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 });
 

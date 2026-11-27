@@ -179,7 +179,7 @@ context with static factories (Mokuso), each still the only reader of its launch
 | scenario (outer) | `App/Tests/<Capability>/` | one `@Test("<scenario name verbatim>")` per scenario; the model over fakes and an in-memory container; Given seeds the fakes, When calls the method, Then asserts `model.state` and the fakes' counters | `xcodebuild -project <App>.xcodeproj -scheme <App>ModelTests -destination 'platform=macOS' test` |
 | record, migration | `App/Tests/<Capability>/` | in-memory `ModelContainer` over the records under test; previous shape, migrate, assert | same scheme |
 | adapter | `App/Tests/` or the platform test bundle | SwiftData in memory; `URLProtocol` stub; a framework adapter behind its own double | same scheme, or `-scheme <App> -destination 'platform=iOS Simulator,…'` |
-| UI scenario | `App/UITests/`, `App/MacUITests/` | XCTest + XCUIAutomation, `test_<scenarioInWords>()`, launch with `-uiTestMode YES` and the knobs, identifiers only, `waitForExistence`, one attachment per outcome | `xcodebuild … -scheme <App> -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M4)' -only-testing:<App>UITests/<Class>/<test> test` |
+| UI scenario | `App/UITests/`, `App/MacUITests/` | XCTest + XCUIAutomation, `test_<scenarioInWords>()`, launch with `-uiTestMode YES` and the knobs, identifiers only, `waitForExistence`, one attachment per outcome | `xcodebuild … -scheme <App> -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' -only-testing:<App>UITests/<Class>/<test> test` |
 | Mac and Watch shells | `<App>Mac`, `<App>Watch` schemes | build only | `xcodebuild … -scheme <App>Mac -destination 'platform=macOS' build` |
 
 Fixtures are builder functions with defaults in a shared test-helper target

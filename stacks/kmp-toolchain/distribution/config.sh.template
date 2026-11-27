@@ -7,6 +7,7 @@ APP_NAME=""                      # display name
 STACK="kmp-toolchain"            # makes the scripts build Android and desktop through lib/kotlin-toolchain.sh
 LANES="ios android desktop"      # subset of: ios android desktop web server
 LOCALES="en-US"                  # store locales, space-separated
+VERSION_CONSTANTS=""               # optional: space-separated "path:NAME" entries, path from the project root; prepare-release.sh writes the version into each constant the app reports at runtime (e.g. code/app/root/src/…/AppBuild.kt:VERSION), stopping when one is not found
 
 # Apple — the iOS app is the Toolchain's ios/app module; its Xcode project is iosApp/module.xcodeproj
 TEAM_ID=""                       # Apple Developer team id (10 characters)
@@ -24,7 +25,7 @@ MAC_VERSION_FILE=""              # unused: the desktop app is the JVM desktop la
 XCODEGEN="no"                    # the Toolchain owns module.xcodeproj; never xcodegen
 IOS_PROFILE_NAME=""              # empty → automatic signing; else manual signing with this App Store profile (created by the API when absent)
 MAC_PROFILE_NAME=""
-SIMULATOR="iPad Pro 13-inch (M4)"
+SIMULATOR="iPad Pro 13-inch (M5)"
 TESTFLIGHT_GROUP="Internal Testing"
 BETA_FEEDBACK_EMAIL=""
 

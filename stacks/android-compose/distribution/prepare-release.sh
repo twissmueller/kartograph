@@ -13,6 +13,8 @@
 #      (CURRENT_PROJECT_VERSION, versionCode) by one, so the numbers land in the diff;
 #      the Apple values go to VERSION_FILE and, when set, MAC_VERSION_FILE (the Mac app's
 #      own .xcconfig), so iOS and Mac always carry the same version and build number;
+#      every constant VERSION_CONSTANTS names ("path:NAME") gets the version too, so the
+#      version the app reports at runtime is the one it ships as;
 #   4. with --tag, commits those files and tags vX.Y.Z (annotated). The Android files are the
 #      ones android_version_write actually changes (gradle.properties when the build file
 #      reads the version through findProperty), never just ANDROID_BUILD_FILE.
@@ -74,6 +76,10 @@ json.dump(d, open(p, "w", encoding="utf-8"), indent=2, ensure_ascii=False); open
 PY
   changed+=("$PROJECT_ROOT/package.json"); log "package.json version $next"
 fi
+# the version constants the app reports at runtime (VERSION_CONSTANTS), so Darwin and the
+# version line show the version that ships; captured first, so a missing constant stops here
+constant_files="$(version_constants_write "$next")"
+while IFS= read -r f; do [ -n "$f" ] && changed+=("$f"); done <<<"$constant_files"
 
 # 4. tag
 if [ "$tag" = 1 ]; then

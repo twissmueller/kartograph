@@ -7,6 +7,7 @@ APP_NAME=""                      # display name
 STACK="android-compose"
 LANES="android"
 LOCALES="en-US"                  # store locales, space-separated
+VERSION_CONSTANTS=""               # optional: space-separated "path:NAME" entries, path from the project root; prepare-release.sh writes the version into each constant the app reports at runtime (e.g. code/app/root/src/…/AppBuild.kt:VERSION), stopping when one is not found
 
 # Android
 PLAY_PACKAGE_NAME=""             # applicationId
