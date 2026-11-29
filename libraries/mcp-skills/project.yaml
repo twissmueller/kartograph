@@ -1,0 +1,4 @@
+# Kartograph's Kotlin libraries for the apps it builds. Publish for app repositories:
+#   ./kotlin publish -m mcp-skills mavenLocal
+modules:
+  - mcp-skills

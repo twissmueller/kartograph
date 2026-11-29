@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Kartograph is a plugin with **fourteen skills**, a structure validator for each of the nine
 that write a fixed-shape file, a directory of **technology stacks** (three design documents
-and the delivery scripts per stack), and no build step.
+and the delivery scripts per stack), and no build step. The one exception is `libraries/`:
+Kotlin libraries the apps it builds depend on (see "Libraries").
 Each skill starts from a fresh context and knows only what the files in the target
 project tell it:
 
@@ -435,6 +436,17 @@ Rules for editing them:
 - **A revision plan rebuilds what the revision touched**: every scenario it changed or
   added has a `**Revised:**` ring-2 task, never only a friction entry; `validate-plan.js`
   checks it, and skips the features cross-check for a `superseded` plan.
+
+## Libraries
+
+`libraries/<name>/` is a Kotlin Toolchain project of its own (`./kotlin test`,
+`./kotlin publish -m <module> mavenLocal`), published as `com.ramuslabs.kartograph:<name>`
+for app repositories, which depend on it from `mavenLocal`. A stack document that requires a
+library names it and its version.
+
+- `mcp-skills`: serves an app's `skills/` over MCP (skills extension, resources, prompts,
+  instructions). Required by `stacks/kmp-toolchain/build-design.md` section 6a for every app
+  with an MCP server.
 
 ## Migrations
 

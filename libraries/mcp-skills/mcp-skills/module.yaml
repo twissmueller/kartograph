@@ -1,0 +1,24 @@
+# Serves an app's skills over MCP (extension io.modelcontextprotocol/skills), plus resources and prompts as fallback.
+# Published as com.ramuslabs.kartograph:mcp-skills for app repositories (see ../README.md).
+product:
+  type: kmp/lib
+  platforms: [ jvm, android, iosArm64, iosSimulatorArm64, macosArm64, wasmJs ]
+
+dependencies:
+  - org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0: exported
+
+settings:
+  jvm:
+    release: 17
+  android:
+    namespace: com.ramuslabs.kartograph.mcpskills
+    minSdk: 24
+  publishing:
+    enabled: true
+    group: com.ramuslabs.kartograph
+    version: "1"
+
+repositories:
+  - id: mavenLocal
+    url: mavenLocal
+    publish: true

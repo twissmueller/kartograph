@@ -167,6 +167,25 @@ yet. Keep it minimal and replace it when one exists.
   `server/test/`, run with `./kotlin test -m server`; the same
   scenario names where a server behaviour is what a scenario asserts.
 
+## 6a. MCP server: tools and skills
+
+An app with an MCP server ships **at least one skill** with it: a `SKILL.md` (agentskills.io
+format) for each job its tools do together, in `skills/<skill-name>/` at the repository root.
+The tools are what a copier rebuilds from the store page; the skills are the tested way to
+use them, versioned with the app.
+
+- The server serves them with Kartograph's library `com.ramuslabs.kartograph:mcp-skills:1`
+  (`kartograph/libraries/mcp-skills`, published to `mavenLocal`; its README has the wiring):
+  the MCP skills extension `io.modelcontextprotocol/skills` (`skills/list`, `skills/get`,
+  `resources/directory/read`), the skill files as resources `skill://<app>/<skill>/<file>`,
+  each skill as a prompt and as one line in the server's `instructions`, for clients without
+  the extension.
+- JVM servers read `skills/` with `SkillDirectory.load`; apps on iOS and Android embed them
+  with `tools/embed-skills.py` into a committed `AppSkills.kt` in the module that serves MCP,
+  regenerated after every skill change.
+- A skill names only tools the server has. One test builds `McpSkills(appSkills)` (a broken
+  skill fails it) and one calls `skills/list` through the app's own endpoint.
+
 ## 7. Dependency injection and wiring
 
 One flat Koin module per feature: `single` for repository implementations, data sources
